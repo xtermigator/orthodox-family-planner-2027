@@ -1,0 +1,6 @@
+// Offline cache for the 2027 Orthodox Family Planner. Entries live in localStorage, never here.
+const C='ofp2027-v3';
+const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./seal.png','./fonts/AtkinsonHyperlegible-400-latin-ext.woff2','./fonts/AtkinsonHyperlegible-400-latin.woff2','./fonts/AtkinsonHyperlegible-700-latin-ext.woff2','./fonts/AtkinsonHyperlegible-700-latin.woff2','./fonts/Cinzel-600-latin-ext.woff2','./fonts/Cinzel-600-latin.woff2','./fonts/Cinzel-700-latin-ext.woff2','./fonts/Cinzel-700-latin.woff2','./fonts/NotoSerif-500-greek-ext.woff2','./fonts/NotoSerif-500-greek.woff2','./fonts/NotoSerif-500-latin-ext.woff2','./fonts/NotoSerif-500-latin.woff2','./fonts/fonts.css'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&new URL(e.request.url).origin===location.origin){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp))}return res}).catch(()=>caches.match('./index.html'))))});
